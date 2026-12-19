@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 
-/** Kits of the game modes, the layout every player chose, the 3 hub items and cleaning a player. */
+/** Kits of the game modes, the layout every player chose, the hub items and cleaning a player. */
 final class Kit {
     private final PandaPractice pl;
     private final NamespacedKey hubKey;
@@ -177,11 +177,17 @@ final class Kit {
         }
     }
 
-    // ───────────── hub items: ffa (diamond sword), duel (iron sword), kit (book) ─────────────
-    private static final String[] TYPES = {"ffa", "duel", "kit"};
+    // ───────────── hub items: queue (diamond sword), duel (iron sword), kit (book), ffa (nether star), leave (redstone) ─────────────
+    private static final String[] TYPES = {"queue", "duel", "kit", "ffa"};
 
     ItemStack hubItem(String type) {
-        Material m = type.equals("ffa") ? Material.DIAMOND_SWORD : type.equals("duel") ? Material.IRON_SWORD : Material.BOOK;
+        Material m = switch (type) {
+            case "queue" -> Material.DIAMOND_SWORD;
+            case "duel" -> Material.IRON_SWORD;
+            case "ffa" -> Material.NETHER_STAR;
+            case "leave" -> Material.REDSTONE;
+            default -> Material.BOOK;
+        };
         ItemStack it = new ItemStack(m);
         ItemMeta meta = it.getItemMeta();
         meta.displayName(pl.comp("hub-" + type));
@@ -190,7 +196,7 @@ final class Kit {
         return it;
     }
 
-    /** "ffa", "duel", "kit" or null when it is not a hub item. */
+    /** "queue", "duel", "kit", "ffa", "leave" or null when it is not a hub item. */
     String hubType(ItemStack it) {
         if (it == null || !it.hasItemMeta()) return null;
         return it.getItemMeta().getPersistentDataContainer().get(hubKey, PersistentDataType.STRING);
@@ -212,6 +218,12 @@ final class Kit {
             if (!have.contains(t)) inv.setItem(pl.getConfig().getInt("hub-slots." + t, def), hubItem(t));
             def++;
         }
+    }
+
+    /** While waiting in the queue the player only has the "Leave Queue" item. */
+    void giveLeave(Player p) {
+        reset(p);
+        p.getInventory().setItem(pl.getConfig().getInt("hub-slots.leave", 8), hubItem("leave"));
     }
 
     void removeHub(Player p) {
