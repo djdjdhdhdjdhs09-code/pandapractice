@@ -16,10 +16,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** The menus: game mode lists (ffa / duel / kit), player list and the kit editor. */
+/** The menus: game mode lists (queue / ffa / duel / kit), player list and the kit editor. */
 final class Gui {
     static final class Menu implements InventoryHolder {
-        final String type;                                   // ffa, duel, kit, players, editor
+        final String type;                                   // queue, ffa, duel, kit, players, editor
         String mode = "";
         final Map<Integer, String> modes = new HashMap<>();   // slot -> mode id
         final Map<Integer, UUID> targets = new HashMap<>();   // slot -> player
@@ -64,7 +64,7 @@ final class Gui {
     }
 
     // ───────────── game mode list ─────────────
-    /** type = ffa (diamond sword), duel (iron sword) or kit (book). */
+    /** type = queue (diamond sword), duel (iron sword), ffa (nether star) or kit (book). */
     void openModes(Player p, String type) {
         List<String> modes = pl.kit.modes();
         if (type.equals("kit") && modes.size() == 1) {
@@ -72,8 +72,24 @@ final class Gui {
             return;
         }
         Menu m = new Menu(type);
-        Inventory inv = Bukkit.createInventory(m, 27, PandaPractice.MM.deserialize(cfg("gui." + type + "-title", "Practice")));
+        boolean queueGui = type.equals("queue");
+        Inventory inv = Bukkit.createInventory(m, queueGui ? 54 : 27, PandaPractice.MM.deserialize(cfg("gui." + type + "-title", "Practice")));
         m.inv = inv;
+        if (queueGui) {
+            for (int i = 0; i < modes.size() && i < 28; i++) {
+                String id = modes.get(i);
+                List<String> lore = new ArrayList<>();
+                for (String s : pl.getConfig().getStringList("gui.queue-lore")) {
+                    lore.add(s.replace("<queue>", String.valueOf(pl.game.inQueue(id))).replace("<fight>", String.valueOf(pl.game.inFight(id))));
+                }
+                Material mat = Material.matchMaterial(cfg("modes." + id + ".icon", "MACE"));
+                int slot = 10 + i + (i / 7) * 2;
+                inv.setItem(slot, icon(mat == null ? Material.MACE : mat, cfg("modes." + id + ".name", id), lore));
+                m.modes.put(slot, id);
+            }
+            p.openInventory(inv);
+            return;
+        }
         fill(inv, 0, 27);
         for (int i = 0; i < modes.size() && i < 4; i++) {
             String id = modes.get(i);
@@ -195,6 +211,13 @@ final class Gui {
     // ───────────── clicks (everything in these menus is cancelled by Guard) ─────────────
     void click(Player p, Menu m, int slot) {
         switch (m.type) {
+            case "queue" -> {
+                String id = m.modes.get(slot);
+                if (id != null) {
+                    p.closeInventory();
+                    pl.game.toggleQueue(p, id);
+                }
+            }
             case "ffa" -> {
                 String id = m.modes.get(slot);
                 if (id != null) {
