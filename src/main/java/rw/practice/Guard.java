@@ -37,7 +37,8 @@ final class Guard implements Listener {
         String t = pl.kit.hubType(e.getItem());
         if (t == null) return;
         e.setCancelled(true);
-        pl.gui.openModes(e.getPlayer(), t);
+        if (t.equals("leave")) pl.game.leaveCommand(e.getPlayer());
+        else pl.gui.openModes(e.getPlayer(), t);
     }
 
     @EventHandler
@@ -85,7 +86,7 @@ final class Guard implements Listener {
         Player p = e.getPlayer();
         if (!pl.getConfig().getBoolean("block-commands", true) || !pl.game.inSession(p.getUniqueId()) || p.hasPermission("practice.admin")) return;
         String c = e.getMessage().substring(1).split(" ")[0].toLowerCase();
-        if (c.equals("practice") || c.equals("pr") || c.endsWith(":practice")) return;
+        if (c.equals("practice") || c.equals("pr") || c.equals("duel") || c.endsWith(":practice") || c.endsWith(":duel")) return;
         e.setCancelled(true);
         pl.say(p, "command-blocked");
     }
