@@ -40,6 +40,7 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         getServer().getPluginManager().registerEvents(new Guard(this), this);
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) new Papi(this).register();
         getCommand("practice").setExecutor(this);
+        getCommand("duel").setExecutor(this);
     }
 
     @Override
@@ -113,9 +114,21 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             s.sendMessage("Players only.");
             return true;
         }
+        if (c.getName().equals("duel")) {
+            if (a.length == 0) {
+                say(p, "usage");
+            } else if (a[0].equalsIgnoreCase("accept")) {
+                game.accept(p);
+            } else {
+                Player t = Bukkit.getPlayerExact(a[0]);
+                if (t == null) say(p, "target-busy");
+                else game.request(p, t, kit.firstMode());
+            }
+            return true;
+        }
         String sub = a.length == 0 ? "" : a[0].toLowerCase();
         switch (sub) {
-            case "", "menu" -> gui.openModes(p, "duel");
+            case "", "menu" -> gui.openModes(p, "queue");
             case "queue" -> game.toggleQueue(p, kit.firstMode());
             case "ffa" -> game.joinFfa(p, kit.firstMode());
             case "kit" -> gui.openModes(p, "kit");
