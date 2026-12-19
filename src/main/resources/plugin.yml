@@ -3,12 +3,15 @@ main: rw.practice.PandaPractice
 version: 1.0
 api-version: '1.21.11'
 softdepend: [PlaceholderAPI]
-description: "PANDA.practice: Mace + Spear practice PvP with GUI, 1v1 duels, queue and FFA"
+description: "PANDA.practice: Spear Mace practice PvP with GUI, 1v1 duels, queue and FFA"
 commands:
   practice:
     description: Open the practice menu
     usage: /practice [queue|ffa|kit|duel <player>|accept|leave|stats]
     aliases: [pr]
+  duel:
+    description: Challenge a player to a duel
+    usage: /duel <player|accept>
 permissions:
   practice.admin:
     description: Set up the arena, bypass protection
