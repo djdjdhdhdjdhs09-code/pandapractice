@@ -1,0 +1,99 @@
+# ╔══════════════════════════════════════════════════════════════════════╗
+# ║                           PANDA.practice                             ║
+# ║            Mace + Spear  ·  1v1 duels  ·  Queue  ·  FFA              ║
+# ╚══════════════════════════════════════════════════════════════════════╝
+#  Texts use MiniMessage.  After editing use  /practice reload
+#  Setup (stand in the practice world):
+#    /practice set hub     = where players wait and get the menu item
+#    /practice set a       = duel spawn of player 1
+#    /practice set b       = duel spawn of player 2
+#    /practice set ffa     = add an FFA spawn (stand in each place and repeat)
+#    /practice clearffa    = remove all FFA spawns
+
+world: pvp                  # the practice world (exact folder name)
+countdown: 5                # seconds before a duel starts (players cannot move)
+protect-blocks: true        # nobody except practice.admin can break or place blocks in the world
+block-commands: true        # in a match only /practice works (stops /lobby, /tpa ... with the kit)
+leave-command: "mv tp <player> lobby"   # /practice leave from the hub runs this (empty = nothing)
+ffa-heal-on-kill: true      # the killer gets full health after a kill in FFA
+
+# ──────────────────────────────────────────────────────────────────────────
+#  GAME MODES  (one block per mode; for now only Mace Spear)
+#  kit items  ->  "MATERIAL:amount:enchant=level,enchant=level"
+#  Players can only MOVE these items to other slots with the book (they cannot add or remove items).
+# ──────────────────────────────────────────────────────────────────────────
+modes:
+  mace_spear:
+    name: "<sprite:items:item/mace> <#FF5555><bold>MACE SPEAR"
+    icon: MACE
+    lore:
+      - "<!italic><gray>Click to play this game mode."
+      - "<!italic><gray>Players waiting / inside: <white><n>"
+    kit:
+      unbreakable: true
+      helmet: "NETHERITE_HELMET:1:protection=4"
+      chestplate: "NETHERITE_CHESTPLATE:1:protection=4"
+      leggings: "NETHERITE_LEGGINGS:1:protection=4"
+      boots: "NETHERITE_BOOTS:1:protection=4,feather_falling=4"
+      offhand: ""
+      items:
+        - "MACE:1:density=5"
+        - "NETHERITE_SPEAR:1"
+        - "WIND_CHARGE:64"
+        - "GOLDEN_APPLE:8"
+
+# Slots (0-8) of the 3 items players get in the practice world
+hub-slots:
+  ffa: 3                    # diamond sword = FFA
+  duel: 4                   # iron sword = 1v1
+  kit: 5                    # book = kit editor
+
+gui:
+  ffa-title: "<#55FFFF><bold>FFA  -  choose a game mode"
+  duel-title: "<#AAAAAA><bold>1V1  -  choose a game mode"
+  kit-title: "<#FFAA00><bold>Kit editor  -  choose a game mode"
+  editor-title: "<#FFAA00><bold>Edit your kit"
+  challenge-name: "<!italic><#FFAA00><bold>CHALLENGE A PLAYER"
+  challenge-lore:
+    - "<!italic><gray>Pick a player to duel 1v1."
+  save-name: "<!italic><#55FF55><bold>SAVE"
+  reset-name: "<!italic><#FF5555><bold>RESET TO DEFAULT"
+  players-title: "<#FFAA00><bold>Choose a player"
+  back-name: "<!italic><gray>Back"
+
+messages:
+  prefix: "<dark_gray>[<red><bold>PRACTICE</bold></red>]</dark_gray> "
+  hub-ffa: "<!italic><#55FFFF><bold>FFA <gray>(right click)"
+  hub-duel: "<!italic><#AAAAAA><bold>1V1 <gray>(right click)"
+  hub-kit: "<!italic><#FFAA00><bold>EDIT KIT <gray>(right click)"
+  kit-selected: "<yellow>Selected. Now click the slot where you want to put it."
+  kit-saved: "<green>Your kit layout was saved."
+  kit-reset: "<yellow>Layout reset. Click SAVE to keep it."
+  already-busy: "<red>You are already in a queue or a match."
+  not-ready: "<red>The arena is not set up yet. Tell an admin."
+  not-in-world: "<red>You must be in the practice world."
+  queue-joined: "<green>You joined the 1v1 queue. Waiting for an opponent..."
+  queue-left: "<yellow>You left the queue."
+  duel-start: "<gray>Duel against <white><opponent></white> starts soon!"
+  countdown-title: "<yellow><bold><n>"
+  countdown-sub: "<gray>Get ready"
+  fight-title: "<red><bold>FIGHT!"
+  fight-sub: "<gray>Good luck"
+  duel-won: "<green><bold>You won</bold> against <white><opponent></white>!"
+  duel-lost: "<red><bold>You lost</bold> against <white><opponent></white>."
+  ffa-joined: "<green>You joined the FFA arena. Use /practice leave to go out."
+  ffa-kill: "<green>You killed <white><player></white>!"
+  ffa-died: "<red>You were killed by <white><player></white>."
+  ffa-died-alone: "<red>You died."
+  left: "<yellow>You left the match."
+  request-sent: "<gray>Duel request sent to <white><player></white>."
+  request-received: "<white><player></white> <gray>challenges you to a duel. <green><bold>[CLICK TO ACCEPT]"
+  target-busy: "<red>That player is busy or not in the practice world."
+  no-request: "<red>You have no duel request (it may have expired)."
+  command-blocked: "<red>You cannot use commands during a match. Use /practice leave."
+  no-permission: "<red>You do not have permission."
+  usage: "<gray>/practice [queue | ffa | kit | duel <player> | accept | leave | stats]"
+  need-world: "<red>Stand in the practice world to set this."
+  set-done: "<green>Saved."
+  reloaded: "<green>PANDA.practice reloaded."
+  stats: "<gray>Kills <white><kills></white> | Deaths <white><deaths></white> | Wins <white><wins></white>"
