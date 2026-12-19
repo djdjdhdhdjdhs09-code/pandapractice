@@ -18,14 +18,14 @@ leave-command: "mv tp <player> lobby"   # /practice leave from the hub runs this
 ffa-heal-on-kill: true      # the killer gets full health after a kill in FFA
 
 # ──────────────────────────────────────────────────────────────────────────
-#  GAME MODES  (one block per mode; for now only Mace Spear)
+#  GAME MODES  (one block per mode; for now only Spear Mace)
 #  kit items  ->  "MATERIAL:amount:enchant=level,enchant=level"
 #  Players can only MOVE these items to other slots with the book (they cannot add or remove items).
 # ──────────────────────────────────────────────────────────────────────────
 modes:
   mace_spear:
-    name: "<sprite:items:item/mace> <#FF5555><bold>MACE SPEAR"
-    icon: MACE
+    name: "<sprite:items:item/mace> <#AA55FF><bold>SPEAR MACE"
+    icon: NETHERITE_SPEAR
     lore:
       - "<!italic><gray>Click to play this game mode."
       - "<!italic><gray>Players waiting / inside: <white><n>"
@@ -42,13 +42,27 @@ modes:
         - "WIND_CHARGE:64"
         - "GOLDEN_APPLE:8"
 
-# Slots (0-8) of the 3 items players get in the practice world
+# Slots (0-8) of the items players get in the practice world
 hub-slots:
-  ffa: 3                    # diamond sword = FFA
-  duel: 4                   # iron sword = 1v1
+  queue: 3                  # diamond sword = Queue | Kit Selector (1v1 queue)
+  duel: 4                   # iron sword = 1v1 menu (queue + challenge a player)
   kit: 5                    # book = kit editor
+  ffa: 2                    # nether star = Free For All
+  leave: 8                  # red item shown only while you wait in the queue
 
 gui:
+  queue-title: "Queue | Kit Selector"
+  # <queue> = players waiting, <fight> = players fighting in this game mode
+  queue-lore:
+    - "<!italic><gray>Description"
+    - ""
+    - "<!italic><gold>Information:"
+    - "<!italic><white>Click to queue for <#AA55FF>Spear Mace"
+    - ""
+    - "<!italic><#AA55FF>★ <white>In Queue: <queue>"
+    - "<!italic><#AA55FF>★ <white>In Fight: <fight>"
+    - ""
+    - "<!italic><yellow>➥ <yellow><bold><underlined>CLICK</underlined></bold> to Queue"
   ffa-title: "<#55FFFF><bold>FFA  -  choose a game mode"
   duel-title: "<#AAAAAA><bold>1V1  -  choose a game mode"
   kit-title: "<#FFAA00><bold>Kit editor  -  choose a game mode"
@@ -63,7 +77,9 @@ gui:
 
 messages:
   prefix: "<dark_gray>[<red><bold>PRACTICE</bold></red>]</dark_gray> "
-  hub-ffa: "<!italic><#55FFFF><bold>FFA <gray>(right click)"
+  hub-queue: "<!italic><#55FFFF><bold>Queue <gray>[Right-Click]"
+  hub-leave: "<!italic><red><bold>Leave Queue <gray>[Right-Click]"
+  hub-ffa: "<!italic><white><bold>Free For All <gray>[Right-Click]"
   hub-duel: "<!italic><#AAAAAA><bold>1V1 <gray>(right click)"
   hub-kit: "<!italic><#FFAA00><bold>EDIT KIT <gray>(right click)"
   kit-selected: "<yellow>Selected. Now click the slot where you want to put it."
@@ -72,8 +88,8 @@ messages:
   already-busy: "<red>You are already in a queue or a match."
   not-ready: "<red>The arena is not set up yet. Tell an admin."
   not-in-world: "<red>You must be in the practice world."
-  queue-joined: "<green>You joined the 1v1 queue. Waiting for an opponent..."
-  queue-left: "<yellow>You left the queue."
+  queue-joined: "<blue>Practice <dark_gray>| <gray>Searching opponent... <mode>"
+  queue-left: "<blue>Practice <dark_gray>| <red>Left the queue. <gray>You can re-join anytime."
   duel-start: "<gray>Duel against <white><opponent></white> starts soon!"
   countdown-title: "<yellow><bold><n>"
   countdown-sub: "<gray>Get ready"
@@ -92,7 +108,7 @@ messages:
   no-request: "<red>You have no duel request (it may have expired)."
   command-blocked: "<red>You cannot use commands during a match. Use /practice leave."
   no-permission: "<red>You do not have permission."
-  usage: "<gray>/practice [queue | ffa | kit | duel <player> | accept | leave | stats]"
+  usage: "<gray>/duel <player>  |  /practice [queue | ffa | kit | duel <player> | accept | leave | stats]"
   need-world: "<red>Stand in the practice world to set this."
   set-done: "<green>Saved."
   reloaded: "<green>PANDA.practice reloaded."
