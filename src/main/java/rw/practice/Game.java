@@ -72,6 +72,31 @@ final class Game implements Listener {
         return inSession(id) || queue.containsKey(id);
     }
 
+    int inQueue(String mode) {
+        int n = 0;
+        for (String m : queue.values()) if (m.equals(mode)) n++;
+        return n;
+    }
+
+    /** Players who are fighting a duel in this game mode. */
+    int inFight(String mode) {
+        int n = 0;
+        for (Duel d : duels.values()) if (d.mode.equals(mode)) n++;
+        return n;
+    }
+
+    private String modeName(String mode) {
+        return pl.getConfig().getString("modes." + mode + ".name", mode);
+    }
+
+    private void leftQueue(Player p) {
+        pl.say(p, "queue-left");
+        if (inWorld(p)) {
+            pl.kit.reset(p);
+            pl.kit.giveHub(p);
+        }
+    }
+
     private void title(Player p, String main, String sub) {
         p.showTitle(Title.title(PandaPractice.MM.deserialize(main), PandaPractice.MM.deserialize(sub)));
     }
@@ -105,7 +130,7 @@ final class Game implements Listener {
     void leaveCommand(Player p) {
         UUID id = p.getUniqueId();
         if (queue.remove(id) != null) {
-            pl.say(p, "queue-left");
+            leftQueue(p);
             return;
         }
         if (inSession(id)) {
@@ -122,7 +147,7 @@ final class Game implements Listener {
     void toggleQueue(Player p, String mode) {
         UUID id = p.getUniqueId();
         if (queue.remove(id) != null) {
-            pl.say(p, "queue-left");
+            leftQueue(p);
             return;
         }
         if (busy(id)) {
@@ -138,7 +163,8 @@ final class Game implements Listener {
             return;
         }
         queue.put(id, mode);
-        pl.say(p, "queue-joined");
+        pl.kit.giveLeave(p);
+        pl.say(p, "queue-joined", "<mode>", modeName(mode));
         UUID partner = null;
         for (Map.Entry<UUID, String> en : queue.entrySet()) {
             if (!en.getKey().equals(id) && en.getValue().equals(mode)) {
