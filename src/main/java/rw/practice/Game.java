@@ -20,7 +20,10 @@ import org.bukkit.event.player.PlayerMoveEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.scheduler.BukkitTask;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -295,6 +298,7 @@ final class Game implements Listener {
         ffa.put(id, mode);
         prepare(p, s, mode);
         pl.say(p, "ffa-joined");
+        title(p, pl.str("fight-title"), pl.str("fight-sub"));
     }
 
     private Location randomFfa() {
@@ -307,8 +311,11 @@ final class Game implements Listener {
         if (killer != null && ffa.containsKey(killer.getUniqueId())) {
             pl.stats.add(killer.getUniqueId(), "kills");
             if (pl.getConfig().getBoolean("ffa-heal-on-kill", true)) pl.kit.heal(killer);
-            killer.sendActionBar(pl.comp("ffa-kill", "<player>", v.getName()));
-            pl.say(v, "ffa-died", "<player>", killer.getName());
+            Component msg = PandaPractice.MM.deserialize(pl.str("ffa-broadcast", "<victim>", v.getName(), "<killer>", killer.getName()));
+            for (UUID u : ffa.keySet()) {
+                Player x = Bukkit.getPlayer(u);
+                if (x != null) x.sendMessage(msg);
+            }
         } else {
             pl.say(v, "ffa-died-alone");
         }
@@ -364,7 +371,7 @@ final class Game implements Listener {
     @EventHandler
     public void onQuit(PlayerQuitEvent e) {
         Player p = e.getPlayer();
-        boolean s = inSession(p.getUniqueId());
+        boolean s = inSession(p.getUniqueId()) | pl.gui.editing.remove(p.getUniqueId());
         leave(p);
         requests.remove(p.getUniqueId());
         if (s) pl.kit.reset(p);
@@ -385,7 +392,7 @@ final class Game implements Listener {
         Player p = e.getPlayer();
         String wn = pl.getConfig().getString("world", "pvp");
         if (e.getFrom().getName().equals(wn)) {
-            boolean s = inSession(p.getUniqueId());
+            boolean s = inSession(p.getUniqueId()) | pl.gui.editing.remove(p.getUniqueId());
             leave(p);
             if (s) pl.kit.reset(p);
             else pl.kit.removeHub(p);
