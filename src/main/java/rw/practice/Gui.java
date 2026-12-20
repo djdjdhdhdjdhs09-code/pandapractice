@@ -82,7 +82,7 @@ final class Gui {
         for (int i = 0; i < modes.size() && i < 20; i++) {
             String id = modes.get(i);
             List<String> lore = new ArrayList<>();
-            for (String s : pl.getConfig().getStringList("gui." + type + "-lore")) {
+            for (String s : pl.getConfig().getStringList("gui." + (type.equals("duel") ? "queue" : type) + "-lore")) {
                 lore.add(s.replace("<queue>", String.valueOf(pl.game.inQueue(id)))
                         .replace("<fight>", String.valueOf(pl.game.inFight(id)))
                         .replace("<players>", String.valueOf(pl.game.ffa.size())));
@@ -195,7 +195,7 @@ final class Gui {
     // ───────────── clicks (everything in these menus is cancelled by Guard) ─────────────
     void click(Player p, Menu m, int slot) {
         switch (m.type) {
-            case "queue" -> {
+            case "queue", "duel" -> {
                 String id = m.modes.get(slot);
                 if (id != null) {
                     p.closeInventory();
@@ -208,10 +208,6 @@ final class Gui {
                     p.closeInventory();
                     pl.game.joinFfa(p, id);
                 }
-            }
-            case "duel" -> {
-                String id = m.modes.get(slot);
-                if (id != null) openPlayers(p, id);
             }
             case "kit" -> {
                 String id = m.modes.get(slot);
