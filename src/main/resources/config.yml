@@ -59,8 +59,8 @@ hub-items:
 
 gui:
   queue-title: "Queue | Kit Selector"
-  ffa-title: "Free For All"
-  duel-title: "Duel | Kit Selector"
+  ffa-title: "FFA GUI"
+  duel-title: "Duel GUI"
   kit-title: "GameModes | Kit Editor"
   editor-title: "Kit Editor"
   players-title: "<#FFAA00><bold>Choose a player"
