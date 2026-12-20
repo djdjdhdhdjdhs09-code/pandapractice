@@ -10,6 +10,8 @@ import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.entity.EntityPickupItemEvent;
 import org.bukkit.event.inventory.ClickType;
 import org.bukkit.event.inventory.InventoryClickEvent;
+import org.bukkit.event.inventory.InventoryCloseEvent;
+import org.bukkit.inventory.Inventory;
 import org.bukkit.event.inventory.InventoryDragEvent;
 import org.bukkit.event.player.PlayerCommandPreprocessEvent;
 import org.bukkit.event.player.PlayerDropItemEvent;
@@ -18,7 +20,7 @@ import org.bukkit.event.player.PlayerSwapHandItemsEvent;
 import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 
-/** The hub items, the menus and the protection of the practice world. */
+/** The hub item, the menus and the protection of the practice world. */
 final class Guard implements Listener {
     private final PandaPractice pl;
 
@@ -61,6 +63,10 @@ final class Guard implements Listener {
     public void onClick(InventoryClickEvent e) {
         if (e.getView().getTopInventory().getHolder() instanceof Gui.Menu m) {
             e.setCancelled(true);
+            if (m.type.equals("editor")) {
+                editorClick(e, m);
+                return;
+            }
             if (e.getClickedInventory() == e.getView().getTopInventory() && e.getWhoClicked() instanceof Player p) {
                 pl.gui.click(p, m, e.getSlot());
             }
@@ -76,9 +82,39 @@ final class Guard implements Listener {
         }
     }
 
+    /** Kit Editor: buttons on top; in the bottom (real inventory) the player may only move items between slots 0-35. */
+    private void editorClick(InventoryClickEvent e, Gui.Menu m) {
+        if (!(e.getWhoClicked() instanceof Player p)) return;
+        Inventory clicked = e.getClickedInventory();
+        if (clicked == null) return;
+        if (clicked == e.getView().getTopInventory()) {
+            pl.gui.click(p, m, e.getSlot());
+            return;
+        }
+        ClickType c = e.getClick();
+        if (c != ClickType.LEFT && c != ClickType.RIGHT && c != ClickType.NUMBER_KEY) return;
+        if (e.getSlot() < 0 || e.getSlot() > 35) return;
+        if (c == ClickType.NUMBER_KEY && (e.getHotbarButton() < 0 || e.getHotbarButton() > 8)) return;
+        e.setCancelled(false);
+    }
+
     @EventHandler
     public void onDrag(InventoryDragEvent e) {
-        if (e.getView().getTopInventory().getHolder() instanceof Gui.Menu || pl.kit.isHub(e.getOldCursor())) e.setCancelled(true);
+        if (e.getView().getTopInventory().getHolder() instanceof Gui.Menu m) {
+            int top = e.getView().getTopInventory().getSize();
+            boolean touchesTop = false;
+            for (int raw : e.getRawSlots()) if (raw < top) touchesTop = true;
+            e.setCancelled(!m.type.equals("editor") || touchesTop);
+            return;
+        }
+        if (pl.kit.isHub(e.getOldCursor())) e.setCancelled(true);
+    }
+
+    @EventHandler
+    public void onClose(InventoryCloseEvent e) {
+        if (e.getInventory().getHolder() instanceof Gui.Menu m && m.type.equals("editor") && e.getPlayer() instanceof Player p) {
+            pl.gui.editorClosed(p);
+        }
     }
 
     @EventHandler(priority = EventPriority.LOWEST)
