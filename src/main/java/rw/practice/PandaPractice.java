@@ -42,9 +42,9 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         getCommand("practice").setExecutor(this);
         getCommand("duel").setExecutor(this);
     }
-
     @Override
     public void onDisable() {
+        if (gui != null) gui.stopEditors();
         if (stats != null) stats.save();
     }
 
