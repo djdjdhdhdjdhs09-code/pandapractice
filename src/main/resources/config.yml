@@ -4,7 +4,7 @@
 # ╚══════════════════════════════════════════════════════════════════════╝
 #  Texts use MiniMessage.  After editing use  /practice reload
 #  Setup (stand in the practice world):
-#    /practice set hub     = where players wait and get the menu item
+#    /practice set hub     = where players wait and get the menu items
 #    /practice set a       = duel spawn of player 1
 #    /practice set b       = duel spawn of player 2
 #    /practice set ffa     = add an FFA spawn (stand in each place and repeat)
@@ -19,16 +19,15 @@ ffa-heal-on-kill: true      # the killer gets full health after a kill in FFA
 
 # ──────────────────────────────────────────────────────────────────────────
 #  GAME MODES  (one block per mode; for now only Spear Mace)
+#  slot = place of the icon in the menus (0-44).  31 = same place as the video.
 #  kit items  ->  "MATERIAL:amount:enchant=level,enchant=level"
-#  Players can only MOVE these items to other slots with the book (they cannot add or remove items).
 # ──────────────────────────────────────────────────────────────────────────
 modes:
   mace_spear:
-    name: "<sprite:items:item/mace> <#AA55FF><bold>SPEAR MACE"
-    icon: NETHERITE_SPEAR
-    lore:
-      - "<!italic><gray>Click to play this game mode."
-      - "<!italic><gray>Players waiting / inside: <white><n>"
+    name: "<!italic><#AA55FF><bold>SPEAR MACE"
+    ffa-name: "<!italic><#55FFFF><bold>SPEAR MACE FFA"
+    icon: GOLDEN_SPEAR
+    slot: 31
     kit:
       unbreakable: true
       helmet: "NETHERITE_HELMET:1:protection=4"
@@ -44,62 +43,123 @@ modes:
 
 # Slots (0-8) of the items players get in the practice world
 hub-slots:
-  queue: 3                  # diamond sword = Queue | Kit Selector (1v1 queue)
-  duel: 4                   # iron sword = 1v1 menu (queue + challenge a player)
-  kit: 5                    # book = kit editor
-  ffa: 2                    # nether star = Free For All
-  leave: 8                  # red item shown only while you wait in the queue
+  queue: 0                  # diamond sword = Queue | Kit Selector
+  ffa: 3                    # nether star = Free For All
+  duel: 4                   # firework = challenge a player
+  kit: 5                    # book = Kit Editor
+  leave: 8                  # shown only while you wait in the queue
+
+# Material of every hub item
+hub-items:
+  queue: DIAMOND_SWORD
+  ffa: NETHER_STAR
+  duel: FIREWORK_ROCKET
+  kit: BOOK
+  leave: REDSTONE
 
 gui:
   queue-title: "Queue | Kit Selector"
-  # <queue> = players waiting, <fight> = players fighting in this game mode
+  ffa-title: "Free For All"
+  duel-title: "Duel | Kit Selector"
+  kit-title: "GameModes | Kit Editor"
+  editor-title: "Kit Editor"
+  players-title: "<#FFAA00><bold>Choose a player"
+  back-name: "<!italic><gray>Back"
+  # <queue> = players waiting, <fight> = players fighting, <players> = players in FFA
   queue-lore:
     - "<!italic><gray>Description"
     - ""
     - "<!italic><gold>Information:"
-    - "<!italic><white>Click to queue for <#AA55FF>Spear Mace"
+    - "<!italic><white>Click to queue for Spear Mace"
     - ""
     - "<!italic><#AA55FF>★ <white>In Queue: <queue>"
     - "<!italic><#AA55FF>★ <white>In Fight: <fight>"
     - ""
-    - "<!italic><yellow>➥ <yellow><bold><underlined>CLICK</underlined></bold> to Queue"
-  ffa-title: "<#55FFFF><bold>FFA  -  choose a game mode"
-  duel-title: "<#AAAAAA><bold>1V1  -  choose a game mode"
-  kit-title: "<#FFAA00><bold>Kit editor  -  choose a game mode"
-  editor-title: "<#FFAA00><bold>Edit your kit"
-  challenge-name: "<!italic><#FFAA00><bold>CHALLENGE A PLAYER"
-  challenge-lore:
-    - "<!italic><gray>Pick a player to duel 1v1."
-  save-name: "<!italic><#55FF55><bold>SAVE"
-  reset-name: "<!italic><#FF5555><bold>RESET TO DEFAULT"
-  players-title: "<#FFAA00><bold>Choose a player"
-  back-name: "<!italic><gray>Back"
+    - "<!italic><yellow>➥ <yellow><bold><underlined>CLICK</underlined></bold> <white>to Queue"
+  duel-lore:
+    - "<!italic><gray>Description"
+    - ""
+    - "<!italic><gold>Information:"
+    - "<!italic><white>Click to challenge a player to Spear Mace"
+    - ""
+    - "<!italic><yellow>➥ <yellow><bold><underlined>CLICK</underlined></bold> <white>to Choose"
+  kit-lore:
+    - "<!italic><gray>Description"
+    - ""
+    - "<!italic><gold>Information:"
+    - "<!italic><white>Click to edit your Spear Mace kit"
+    - ""
+    - "<!italic><yellow>➥ <yellow><bold><underlined>CLICK</underlined></bold> <white>to Edit"
+  ffa-lore:
+    - ""
+    - "<!italic><#55FFFF>| <gray>Type: <gray>Mixed Airborne Meta"
+    - "<!italic><#55FFFF>| <gray>Status: <green>Online"
+    - ""
+    - "<!italic><#55FFFF>➥ <white>Players: <players>"
+    - ""
+    - "<!italic><#55FFFF>» <white>Dominate with custom weapons!"
+  # Kit Editor buttons
+  save-material: LIME_DYE
+  save-name: "<!italic><green><bold>SAVE LOADOUT"
+  save-lore:
+    - "<!italic><gray>Editor Controls"
+    - ""
+    - "<!italic><white>Commit your changes and save this custom"
+    - "<!italic><white>kit layout directly to the database."
+    - ""
+    - "<!italic><yellow>Current Status:"
+    - "<!italic><green>Ready to Apply"
+    - ""
+    - "<!italic><green><bold>CLICK TO SAVE"
+  reset-material: PURPLE_DYE
+  reset-name: "<!italic><red><bold>RESET LOADOUT"
+  reset-lore:
+    - "<!italic><gray>Editor Controls"
+    - ""
+    - "<!italic><white>Instantly revert this layout to its"
+    - "<!italic><white>default factory-assigned setting."
+    - ""
+    - "<!italic><red><bold>WARNING:"
+    - "<!italic><gray>This modification reset cannot be undone."
+    - ""
+    - "<!italic><yellow><bold>CLICK TO RESET"
+  leave-material: RED_DYE
+  leave-name: "<!italic><red><bold>LEAVE EDITOR"
+  leave-lore:
+    - "<!italic><gray>Editor Controls"
+    - ""
+    - "<!italic><white>Safely exit the editor workspace and return"
+    - "<!italic><white>to the main practice lobby."
+    - ""
+    - "<!italic><red><bold>WARNING:"
+    - "<!italic><gray>Unsaved layout changes will be lost."
+    - ""
+    - "<!italic><yellow><bold>CLICK TO EXIT"
 
 messages:
-  prefix: "<dark_gray>[<red><bold>PRACTICE</bold></red>]</dark_gray> "
-  hub-queue: "<!italic><#55FFFF><bold>Queue <gray>[Right-Click]"
-  hub-leave: "<!italic><red><bold>Leave Queue <gray>[Right-Click]"
-  hub-ffa: "<!italic><white><bold>Free For All <gray>[Right-Click]"
-  hub-duel: "<!italic><#AAAAAA><bold>1V1 <gray>(right click)"
-  hub-kit: "<!italic><#FFAA00><bold>EDIT KIT <gray>(right click)"
-  kit-selected: "<yellow>Selected. Now click the slot where you want to put it."
-  kit-saved: "<green>Your kit layout was saved."
-  kit-reset: "<yellow>Layout reset. Click SAVE to keep it."
+  prefix: "<#55AAFF>Practice <dark_gray>| "
+  hub-queue: "<!italic><#55FFFF>Queue <gray>[Right-Click]"
+  hub-leave: "<!italic><red>Leave Queue <gray>[Right-Click]"
+  hub-ffa: "<!italic><#55FFFF>Free For All <gray>[Right-Click]"
+  hub-duel: "<!italic><#55FFFF>Duel <gray>[Right-Click]"
+  hub-kit: "<!italic><#55FFFF>Kiteditor <gray>[Right-Click]"
+  kit-saved: "<green><bold>Kit saved!</bold><newline><gray>Ready to use."
+  kit-saved-bar: "<green>Kit Saved"
+  kit-reset: "<yellow>Layout reset. Click SAVE LOADOUT to keep it."
   already-busy: "<red>You are already in a queue or a match."
   not-ready: "<red>The arena is not set up yet. Tell an admin."
   not-in-world: "<red>You must be in the practice world."
-  queue-joined: "<blue>Practice <dark_gray>| <gray>Searching opponent... <mode>"
-  queue-left: "<blue>Practice <dark_gray>| <red>Left the queue. <gray>You can re-join anytime."
+  queue-joined: "<white>Searching opponent..."
+  queue-left: "<red>Left the queue. <gray>You can re-join anytime."
   duel-start: "<gray>Duel against <white><opponent></white> starts soon!"
   countdown-title: "<yellow><bold><n>"
   countdown-sub: "<gray>Get ready"
-  fight-title: "<red><bold>FIGHT!"
-  fight-sub: "<gray>Good luck"
+  fight-title: "<#55FFFF><bold>Released"
+  fight-sub: "<white>The fight has begun"
   duel-won: "<green><bold>You won</bold> against <white><opponent></white>!"
   duel-lost: "<red><bold>You lost</bold> against <white><opponent></white>."
   ffa-joined: "<green>You joined the FFA arena. Use /practice leave to go out."
-  ffa-kill: "<green>You killed <white><player></white>!"
-  ffa-died: "<red>You were killed by <white><player></white>."
+  ffa-broadcast: "<dark_red>☠ <red><victim> <gray>has been killed by <green><killer><gray>!"
   ffa-died-alone: "<red>You died."
   left: "<yellow>You left the match."
   request-sent: "<gray>Duel request sent to <white><player></white>."
