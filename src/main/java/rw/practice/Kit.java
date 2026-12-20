@@ -26,12 +26,14 @@ import java.util.UUID;
 final class Kit {
     private final PandaPractice pl;
     private final NamespacedKey hubKey;
+    private final NamespacedKey itemKey;
     private final File layoutFile;
     private final YamlConfiguration layouts;
 
     Kit(PandaPractice pl) {
         this.pl = pl;
         this.hubKey = new NamespacedKey(pl, "hub");
+        this.itemKey = new NamespacedKey(pl, "kititem");
         pl.getDataFolder().mkdirs();
         this.layoutFile = new File(pl.getDataFolder(), "layouts.yml");
         this.layouts = YamlConfiguration.loadConfiguration(layoutFile);
@@ -136,6 +138,11 @@ final class Kit {
     }
 
     void give(Player p, String mode) {
+        give(p, mode, false);
+    }
+
+    /** defaults = true ignores the layout the player saved. Every kit item is tagged with its index. */
+    void give(Player p, String mode, boolean defaults) {
         ConfigurationSection k = kitSection(mode);
         if (k == null) return;
         PlayerInventory inv = p.getInventory();
@@ -146,11 +153,43 @@ final class Kit {
         ItemStack off = item(k.getString("offhand"), mode);
         if (off != null) inv.setItemInOffHand(off);
         List<String> specs = k.getStringList("items");
-        int[] slots = layout(p.getUniqueId(), mode, specs.size());
+        int[] slots = defaults ? defaultLayout(specs.size()) : layout(p.getUniqueId(), mode, specs.size());
         for (int i = 0; i < specs.size(); i++) {
             ItemStack it = item(specs.get(i), mode);
-            if (it != null) inv.setItem(slots[i], it);
+            if (it == null) continue;
+            ItemMeta meta = it.getItemMeta();
+            meta.getPersistentDataContainer().set(itemKey, PersistentDataType.INTEGER, i);
+            it.setItemMeta(meta);
+            inv.setItem(slots[i], it);
         }
+    }
+
+    /** Where the player put every kit item right now (used by SAVE LOADOUT in the Kit Editor). */
+    int[] readLayout(Player p, String mode) {
+        int n = itemSpecs(mode).size();
+        int[] slots = new int[n];
+        for (int i = 0; i < n; i++) slots[i] = -1;
+        Set<Integer> used = new HashSet<>();
+        PlayerInventory inv = p.getInventory();
+        for (int s = 0; s < 36; s++) {
+            ItemStack it = inv.getItem(s);
+            if (it == null || !it.hasItemMeta()) continue;
+            Integer idx = it.getItemMeta().getPersistentDataContainer().get(itemKey, PersistentDataType.INTEGER);
+            if (idx != null && idx >= 0 && idx < n && slots[idx] < 0) {
+                slots[idx] = s;
+                used.add(s);
+            }
+        }
+        for (int i = 0; i < n; i++) {
+            if (slots[i] >= 0) continue;
+            for (int s = 0; s < 36; s++) {
+                if (used.add(s)) {
+                    slots[i] = s;
+                    break;
+                }
+            }
+        }
+        return slots;
     }
 
     // ───────────── cleaning ─────────────
@@ -177,17 +216,32 @@ final class Kit {
         }
     }
 
-    // ───────────── hub items: queue (diamond sword), duel (iron sword), kit (book), ffa (nether star), leave (redstone) ─────────────
-    private static final String[] TYPES = {"queue", "duel", "kit", "ffa"};
+    // ───────────── hub items: queue (diamond sword), ffa (nether star), duel (firework), kit (book), leave ─────────────
+    private static final String[] TYPES = {"queue", "ffa", "duel", "kit"};
 
-    ItemStack hubItem(String type) {
-        Material m = switch (type) {
+    private static Material defMaterial(String type) {
+        return switch (type) {
             case "queue" -> Material.DIAMOND_SWORD;
-            case "duel" -> Material.IRON_SWORD;
             case "ffa" -> Material.NETHER_STAR;
+            case "duel" -> Material.FIREWORK_ROCKET;
             case "leave" -> Material.REDSTONE;
             default -> Material.BOOK;
         };
+    }
+
+    private static int defSlot(String type) {
+        return switch (type) {
+            case "queue" -> 0;
+            case "ffa" -> 3;
+            case "duel" -> 4;
+            case "kit" -> 5;
+            default -> 8;
+        };
+    }
+
+    ItemStack hubItem(String type) {
+        Material m = Material.matchMaterial(pl.getConfig().getString("hub-items." + type, defMaterial(type).name()));
+        if (m == null) m = defMaterial(type);
         ItemStack it = new ItemStack(m);
         ItemMeta meta = it.getItemMeta();
         meta.displayName(pl.comp("hub-" + type));
@@ -213,17 +267,15 @@ final class Kit {
             String t = hubType(inv.getItem(i));
             if (t != null) have.add(t);
         }
-        int def = 3;
         for (String t : TYPES) {
-            if (!have.contains(t)) inv.setItem(pl.getConfig().getInt("hub-slots." + t, def), hubItem(t));
-            def++;
+            if (!have.contains(t)) inv.setItem(pl.getConfig().getInt("hub-slots." + t, defSlot(t)), hubItem(t));
         }
     }
 
     /** While waiting in the queue the player only has the "Leave Queue" item. */
     void giveLeave(Player p) {
         reset(p);
-        p.getInventory().setItem(pl.getConfig().getInt("hub-slots.leave", 8), hubItem("leave"));
+        p.getInventory().setItem(pl.getConfig().getInt("hub-slots.leave", defSlot("leave")), hubItem("leave"));
     }
 
     void removeHub(Player p) {
