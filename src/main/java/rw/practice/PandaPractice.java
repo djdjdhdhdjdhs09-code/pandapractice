@@ -41,7 +41,9 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         if (getServer().getPluginManager().getPlugin("PlaceholderAPI") != null) new Papi(this).register();
         getCommand("practice").setExecutor(this);
         getCommand("duel").setExecutor(this);
+        getCommand("ffa").setExecutor(this);
     }
+
     @Override
     public void onDisable() {
         if (gui != null) gui.stopEditors();
@@ -114,9 +116,13 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             s.sendMessage("Players only.");
             return true;
         }
+        if (c.getName().equals("ffa")) {
+            gui.openModes(p, "ffa");
+            return true;
+        }
         if (c.getName().equals("duel")) {
             if (a.length == 0) {
-                say(p, "usage");
+                gui.openModes(p, "duel");
             } else if (a[0].equalsIgnoreCase("accept")) {
                 game.accept(p);
             } else {
@@ -128,16 +134,17 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         }
         String sub = a.length == 0 ? "" : a[0].toLowerCase();
         switch (sub) {
-            case "", "menu" -> gui.openModes(p, "queue");
+            case "", "menu" -> gui.openModes(p, "duel");
             case "queue" -> game.toggleQueue(p, kit.firstMode());
-            case "ffa" -> game.joinFfa(p, kit.firstMode());
+            case "ffa" -> gui.openModes(p, "ffa");
             case "kit" -> gui.openModes(p, "kit");
             case "leave" -> game.leaveCommand(p);
             case "stats" -> showStats(p);
             case "accept" -> game.accept(p);
             case "duel" -> {
                 Player t = a.length > 1 ? Bukkit.getPlayerExact(a[1]) : null;
-                if (t == null) say(p, "usage");
+                if (a.length < 2) gui.openModes(p, "duel");
+                else if (t == null) say(p, "target-busy");
                 else game.request(p, t, kit.firstMode());
             }
             case "set", "clearffa", "reload" -> admin(p, sub, a);
