@@ -42,6 +42,8 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         getCommand("practice").setExecutor(this);
         getCommand("duel").setExecutor(this);
         getCommand("ffa").setExecutor(this);
+        getLogger().info("PANDA.practice enabled. Practice world in config = '" + getConfig().getString("world", "pvp")
+                + "'  (config file: " + new File(getDataFolder(), "config.yml").getAbsolutePath() + ")");
     }
 
     @Override
@@ -63,6 +65,12 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
 
     void say(CommandSender s, String key, String... kv) {
         s.sendMessage(MM.deserialize(getConfig().getString("messages.prefix", "") + str(key, kv)));
+    }
+
+    /** Shows which world the config wants and which world the player is in (to find a wrong world name). */
+    private void debugWorld(Player p) {
+        p.sendMessage(Component.text("[debug] config world = '" + getConfig().getString("world", "pvp")
+                + "' | your world = '" + p.getWorld().getName() + "'"));
     }
 
     void showStats(Player p) {
@@ -139,6 +147,14 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             case "ffa" -> gui.openModes(p, "ffa");
             case "kit" -> gui.openModes(p, "kit");
             case "leave" -> game.leaveCommand(p);
+            case "hub" -> {
+                if (game.inWorld(p)) {
+                    game.sendHub(p);
+                } else {
+                    say(p, "not-in-world");
+                    debugWorld(p);
+                }
+            }
             case "stats" -> showStats(p);
             case "accept" -> game.accept(p);
             case "duel" -> {
@@ -162,6 +178,7 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             reloadConfig();
             data = YamlConfiguration.loadConfiguration(dataFile);
             say(p, "reloaded");
+            debugWorld(p);
             return;
         }
         if (sub.equals("clearffa")) {
@@ -177,6 +194,7 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         }
         if (!game.inWorld(p)) {
             say(p, "need-world");
+            debugWorld(p);
             return;
         }
         if (key.equals("ffa")) {
