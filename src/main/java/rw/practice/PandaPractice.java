@@ -145,7 +145,7 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             case "", "menu" -> gui.openModes(p, "duel");
             case "queue" -> game.toggleQueue(p, kit.firstMode());
             case "ffa" -> gui.openModes(p, "ffa");
-            case "kit" -> gui.openModes(p, "kit");
+            case "kit" -> kitCommand(p, a);
             case "leave" -> game.leaveCommand(p);
             case "hub" -> {
                 if (game.inWorld(p)) {
@@ -169,6 +169,63 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         return true;
     }
 
+    /**
+     * /practice kit                  -> the Kit Editor for players
+     * /practice kit load <name>      -> admin: get the kit in your inventory to change it
+     * /practice kit save <name>      -> admin: save what you wear and carry as the kit
+     * /practice kit reset <name>     -> admin: back to the kit written in config.yml
+     * name = a game mode id (for example mace_spear), or ffa, or duel
+     */
+    private void kitCommand(Player p, String[] a) {
+        if (a.length < 2) {
+            gui.openModes(p, "kit");
+            return;
+        }
+        if (!p.hasPermission("practice.admin")) {
+            say(p, "no-permission");
+            return;
+        }
+        String act = a[1].toLowerCase();
+        String name = a.length > 2 ? a[2].toLowerCase() : "";
+        if (!act.equals("save") && !act.equals("load") && !act.equals("reset")) {
+            say(p, "usage");
+            return;
+        }
+        if (!kit.validKit(name)) {
+            p.sendMessage(MM.deserialize("<red>Kit name must be one of: <white>" + kit.kitNames()
+                    + "<red>. Example: /practice kit " + act + " ffa"));
+            return;
+        }
+        if (!game.inWorld(p)) {
+            say(p, "not-in-world");
+            debugWorld(p);
+            return;
+        }
+        if (game.busy(p.getUniqueId()) || gui.editing.contains(p.getUniqueId())) {
+            say(p, "already-busy");
+            return;
+        }
+        switch (act) {
+            case "load" -> {
+                kit.loadForEdit(p, name);
+                p.sendMessage(MM.deserialize("<green>Kit <white>" + name + "</white> is in your inventory. Change it, then type <white>/practice kit save " + name + "</white>."));
+            }
+            case "save" -> {
+                if (kit.save(p, name)) {
+                    kit.reset(p);
+                    kit.giveHub(p);
+                    p.sendMessage(MM.deserialize("<green>Kit <white>" + name + "</white> saved. It is used from the next match."));
+                } else {
+                    p.sendMessage(MM.deserialize("<red>Nothing saved: you carry no kit items in your inventory."));
+                }
+            }
+            default -> {
+                kit.resetCustom(name);
+                p.sendMessage(MM.deserialize("<yellow>Kit <white>" + name + "</white> is back to the kit of config.yml."));
+            }
+        }
+    }
+
     private void admin(Player p, String sub, String[] a) {
         if (!p.hasPermission("practice.admin")) {
             say(p, "no-permission");
@@ -177,6 +234,7 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
         if (sub.equals("reload")) {
             reloadConfig();
             data = YamlConfiguration.loadConfiguration(dataFile);
+            kit.reloadKits();
             say(p, "reloaded");
             debugWorld(p);
             return;
