@@ -10,7 +10,7 @@
 #    /practice set ffa     = add an FFA spawn (stand in each place and repeat)
 #    /practice clearffa    = remove all FFA spawns
 
-world: spawn_practice       # the practice world (exact folder name)
+world: spawn_practice
 countdown: 5                # seconds before a duel starts (players cannot move)
 protect-blocks: true        # nobody except practice.admin can break or place blocks in the world
 block-commands: true        # in a match only /practice works (stops /lobby, /tpa ... with the kit)
