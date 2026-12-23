@@ -3,6 +3,7 @@ package rw.practice;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
+import org.bukkit.GameMode;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.command.Command;
@@ -170,10 +171,12 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
     }
 
     /**
-     * /practice kit                  -> the Kit Editor for players
-     * /practice kit load <name>      -> admin: get the kit in your inventory to change it
-     * /practice kit save <name>      -> admin: save what you wear and carry as the kit
-     * /practice kit reset <name>     -> admin: back to the kit written in config.yml
+     * /practice kit                          -> the Kit Editor for players (same as the book)
+     * /practice kit edit                     -> admin: shows the kit names
+     * /practice kit edit <name>              -> admin: put that kit in your inventory (creative) to change it
+     * /practice kit edit save <name>         -> admin: save what you wear and carry as that kit
+     * /practice kit edit reset <name>        -> admin: back to the kit written in config.yml
+     * /practice kit edit cancel              -> admin: stop editing without saving
      * name = a game mode id (for example mace_spear), or ffa, or duel
      */
     private void kitCommand(Player p, String[] a) {
@@ -181,19 +184,12 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             gui.openModes(p, "kit");
             return;
         }
-        if (!p.hasPermission("practice.admin")) {
-            say(p, "no-permission");
-            return;
-        }
-        String act = a[1].toLowerCase();
-        String name = a.length > 2 ? a[2].toLowerCase() : "";
-        if (!act.equals("save") && !act.equals("load") && !act.equals("reset")) {
+        if (!a[1].equalsIgnoreCase("edit")) {
             say(p, "usage");
             return;
         }
-        if (!kit.validKit(name)) {
-            p.sendMessage(MM.deserialize("<red>Kit name must be one of: <white>" + kit.kitNames()
-                    + "<red>. Example: /practice kit " + act + " ffa"));
+        if (!p.hasPermission("practice.admin")) {
+            say(p, "no-permission");
             return;
         }
         if (!game.inWorld(p)) {
@@ -201,29 +197,75 @@ public final class PandaPractice extends JavaPlugin implements CommandExecutor {
             debugWorld(p);
             return;
         }
-        if (game.busy(p.getUniqueId()) || gui.editing.contains(p.getUniqueId())) {
+        if (game.busy(p.getUniqueId())) {
             say(p, "already-busy");
             return;
         }
-        switch (act) {
-            case "load" -> {
-                kit.loadForEdit(p, name);
-                p.sendMessage(MM.deserialize("<green>Kit <white>" + name + "</white> is in your inventory. Change it, then type <white>/practice kit save " + name + "</white>."));
-            }
-            case "save" -> {
-                if (kit.save(p, name)) {
-                    kit.reset(p);
-                    kit.giveHub(p);
-                    p.sendMessage(MM.deserialize("<green>Kit <white>" + name + "</white> saved. It is used from the next match."));
+        String x = a.length > 2 ? a[2].toLowerCase() : "";
+        if (x.isEmpty()) {
+            p.sendMessage(MM.deserialize("<yellow>Choose a kit: <white>" + kit.kitNames()
+                    + "<yellow>. Example: <white>/practice kit edit ffa"));
+            return;
+        }
+        switch (x) {
+            case "save", "reset" -> {
+                String name = a.length > 3 ? a[3].toLowerCase() : "";
+                if (!kit.validKit(name)) {
+                    p.sendMessage(MM.deserialize("<red>Write the kit name. It must be one of: <white>" + kit.kitNames()
+                            + "<red>. Example: /practice kit edit " + x + " ffa"));
+                    return;
+                }
+                if (x.equals("save")) {
+                    if (kit.save(p, name)) {
+                        gui.editing.remove(p.getUniqueId());
+                        p.setGameMode(GameMode.SURVIVAL);
+                        kit.reset(p);
+                        kit.giveHub(p);
+                        p.sendMessage(MM.deserialize("<green>Kit <white>" + name + "</white> saved. It is used from the next match."));
+                    } else {
+                        p.sendMessage(MM.deserialize("<red>Nothing saved: you carry no kit items in your inventory."));
+                    }
                 } else {
-                    p.sendMessage(MM.deserialize("<red>Nothing saved: you carry no kit items in your inventory."));
+                    kit.resetCustom(name);
+                    p.sendMessage(MM.deserialize("<yellow>Kit <white>" + name + "</white> is back to the kit of config.yml."));
                 }
             }
+            case "cancel" -> {
+                gui.editing.remove(p.getUniqueId());
+                p.setGameMode(GameMode.SURVIVAL);
+                kit.reset(p);
+                kit.giveHub(p);
+                p.sendMessage(MM.deserialize("<yellow>Kit editing stopped. Nothing was saved."));
+            }
             default -> {
-                kit.resetCustom(name);
-                p.sendMessage(MM.deserialize("<yellow>Kit <white>" + name + "</white> is back to the kit of config.yml."));
+                if (!kit.validKit(x)) {
+                    p.sendMessage(MM.deserialize("<red>Kit name must be one of: <white>" + kit.kitNames()));
+                    return;
+                }
+                startAdminEdit(p, x);
             }
         }
+    }
+
+    /** Admin: put the kit in the inventory (creative mode) so it can be changed, then /practice kit edit save <name>. */
+    void startAdminEdit(Player p, String name) {
+        if (!p.hasPermission("practice.admin")) {
+            say(p, "no-permission");
+            return;
+        }
+        if (!game.inWorld(p)) {
+            say(p, "not-in-world");
+            return;
+        }
+        if (game.busy(p.getUniqueId())) {
+            say(p, "already-busy");
+            return;
+        }
+        kit.loadForEdit(p, name);
+        p.setGameMode(GameMode.CREATIVE);
+        gui.editing.add(p.getUniqueId());
+        p.sendMessage(MM.deserialize("<green>Editing kit <white>" + name + "</white>. Fill your inventory and wear the armor you want, then type <white>/practice kit edit save "
+                + name + "</white> (or <white>/practice kit edit cancel</white>)."));
     }
 
     private void admin(Player p, String sub, String[] a) {
